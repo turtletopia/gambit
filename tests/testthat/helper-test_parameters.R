@@ -110,6 +110,47 @@ test_arg_any_missing <- function(needs_fn, ...) {
   })
 }
 
+# `finite` ---------------------------------------------------------------------
+test_arg_finite <- function(needs_fn, test_fn, ...) {
+  needs_fn_sym <- rlang::ensym(needs_fn)
+  dots <- rlang::list2(...)
+
+  test_that("if `finite` then tests infinity", {
+    testthat::local_mocked_bindings(
+      fails_for = function(expr, param, failures) { failures }
+    )
+
+    failures <- needs_fn(
+      "x",
+      ignored(),
+      finite = TRUE,
+      ...
+    )
+
+    expect_exists(failures, \(failure) {
+      test_fn(failure) && !test_fn(failure, finite = TRUE)
+    })
+
+    failures_2 <- needs_fn(
+      "x",
+      ignored(),
+      finite = FALSE,
+      ...
+    )
+
+    expect_in(failures_2, failures)
+  })
+
+  test_that("`finite` must be a flag", {
+    rlang::inject(
+      needs_flag(
+        "finite",
+        (!!needs_fn_sym)("x", identity(x = 0L), !!!dots)
+      )
+    )
+  })
+}
+
 # `len` ------------------------------------------------------------------------
 test_arg_len <- function(needs_fn, test_fn, ...) {
   needs_fn_sym <- rlang::ensym(needs_fn)

@@ -61,7 +61,7 @@ case somewhere.
 Instead, use {gambit} to specify your tests (called “needs”) just like
 you’d specify {checkmate} assertions. It will generate several snapshots
 that use
-[\`testthat::expect_snapshot()](https://testthat.r-lib.org/reference/expect_snapshot.html)
+[`testthat::expect_snapshot()`](https://testthat.r-lib.org/reference/expect_snapshot.html)
 under the hood:
 
 ``` r

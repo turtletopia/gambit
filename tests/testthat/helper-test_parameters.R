@@ -243,7 +243,6 @@ test_arg_lower <- function(needs_fn, test_fn, ...) {
   })
 
   test_that("`lower` must be a number", {
-    skip("Not implemented yet")
     rlang::inject(
       needs_number(
         "lower",
@@ -744,7 +743,6 @@ test_arg_upper <- function(needs_fn, test_fn, ...) {
   })
 
   test_that("`upper` must be a number", {
-    skip("Not implemented yet")
     rlang::inject(
       needs_number(
         "upper",

@@ -176,6 +176,120 @@
       Error in `needs_number()`:
       ! Assertion on 'na_ok' failed: Must be of type 'logical flag', not 'NULL'.
 
+# `lower` must be a number
+
+    Code
+      needs_number(param = "x", expr = identity(x = 0L), lower = TRUE)
+    Condition
+      Error in `needs_number()`:
+      ! Assertion on 'lower' failed: Must be of type 'number', not 'logical'.
+
+---
+
+    Code
+      needs_number(param = "x", expr = identity(x = 0L), lower = "156")
+    Condition
+      Error in `needs_number()`:
+      ! Assertion on 'lower' failed: Must be of type 'number', not 'character'.
+
+---
+
+    Code
+      needs_number(param = "x", expr = identity(x = 0L), lower = list(
+          156))
+    Condition
+      Error in `needs_number()`:
+      ! Assertion on 'lower' failed: Must be of type 'number', not 'list'.
+
+---
+
+    Code
+      needs_number(param = "x", expr = identity(x = 0L), lower = 156:157)
+    Condition
+      Error in `needs_number()`:
+      ! Assertion on 'lower' failed: Must have length 1.
+
+---
+
+    Code
+      needs_number(param = "x", expr = identity(x = 0L), lower = integer(0))
+    Condition
+      Error in `needs_number()`:
+      ! Assertion on 'lower' failed: Must have length 1.
+
+---
+
+    Code
+      needs_number(param = "x", expr = identity(x = 0L), lower = NA_integer_)
+    Condition
+      Error in `needs_number()`:
+      ! Assertion on 'lower' failed: May not be NA.
+
+---
+
+    Code
+      needs_number(param = "x", expr = identity(x = 0L), lower = NULL)
+    Condition
+      Error in `needs_number()`:
+      ! Assertion on 'lower' failed: Must be of type 'number', not 'NULL'.
+
+# `upper` must be a number
+
+    Code
+      needs_number(param = "x", expr = identity(x = 0L), upper = TRUE)
+    Condition
+      Error in `needs_number()`:
+      ! Assertion on 'upper' failed: Must be of type 'number', not 'logical'.
+
+---
+
+    Code
+      needs_number(param = "x", expr = identity(x = 0L), upper = "156")
+    Condition
+      Error in `needs_number()`:
+      ! Assertion on 'upper' failed: Must be of type 'number', not 'character'.
+
+---
+
+    Code
+      needs_number(param = "x", expr = identity(x = 0L), upper = list(
+          156))
+    Condition
+      Error in `needs_number()`:
+      ! Assertion on 'upper' failed: Must be of type 'number', not 'list'.
+
+---
+
+    Code
+      needs_number(param = "x", expr = identity(x = 0L), upper = 156:157)
+    Condition
+      Error in `needs_number()`:
+      ! Assertion on 'upper' failed: Must have length 1.
+
+---
+
+    Code
+      needs_number(param = "x", expr = identity(x = 0L), upper = integer(0))
+    Condition
+      Error in `needs_number()`:
+      ! Assertion on 'upper' failed: Must have length 1.
+
+---
+
+    Code
+      needs_number(param = "x", expr = identity(x = 0L), upper = NA_integer_)
+    Condition
+      Error in `needs_number()`:
+      ! Assertion on 'upper' failed: May not be NA.
+
+---
+
+    Code
+      needs_number(param = "x", expr = identity(x = 0L), upper = NULL)
+    Condition
+      Error in `needs_number()`:
+      ! Assertion on 'upper' failed: Must be of type 'number', not 'NULL'.
+
 # `upper` must not be less than `lower`
 
     Code

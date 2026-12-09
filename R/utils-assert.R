@@ -1,16 +1,16 @@
-assert_bounds <- function(n, lower, upper, .call = rlang::caller_call()) {
+assert_bounds <- function(n, lower, upper, positive = FALSE, .call = rlang::caller_call()) {
   n_vname <- checkmate::vname(n)
   lower_vname <- checkmate::vname(lower)
   upper_vname <- checkmate::vname(upper)
 
-  res <- checkmate::check_count(n, null.ok = TRUE)
+  res <- checkmate::check_count(n, positive = positive, null.ok = TRUE)
   if (!isTRUE(res)) {
     assertion_failed(n_vname, res) |>
       simpleError(call = .call) |>
       stop()
   }
 
-  res <- checkmate::check_count(lower)
+  res <- checkmate::check_count(lower, positive = positive)
   if (!isTRUE(res)) {
     assertion_failed(lower_vname, res) |>
       simpleError(call = .call) |>

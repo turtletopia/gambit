@@ -1,4 +1,4 @@
-make_vector <- function(mode, length = 4L, any_na = FALSE) {
+make_vector <- function(mode, length = 4L, any_na = FALSE, all_na = FALSE) {
   if (is.null(mode)) {
     # Any mode works if `NULL`, so pick the most generic one
     mode <- "atomic"
@@ -19,6 +19,10 @@ make_vector <- function(mode, length = 4L, any_na = FALSE) {
 
   if (any_na) {
     ret[1L] <- NA
+  }
+
+  if (all_na) {
+    ret[seq_len(length)] <- NA
   }
 
   ret

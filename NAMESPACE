@@ -2,6 +2,7 @@
 
 S3method(not_in,character)
 export(fails_for)
+export(needs_array)
 export(needs_character)
 export(needs_class)
 export(needs_count)

@@ -110,6 +110,67 @@ test_arg_any_missing <- function(needs_fn, ...) {
   })
 }
 
+# `d` --------------------------------------------------------------------------
+test_arg_d <- function(needs_fn, test_fn, ...) {
+  needs_fn_sym <- rlang::ensym(needs_fn)
+  dots <- rlang::list2(...)
+
+  test_that("if `d` not NULL then tests too few and too many dimensions", {
+    testthat::local_mocked_bindings(
+      fails_for = function(expr, param, failures) { failures }
+    )
+
+    failures <- needs_fn(
+      "x",
+      ignored(),
+      d = 5L,
+      ...
+    )
+
+    expect_exists(failures, \(failure) {
+      test_fn(failure, max.d = 4L)
+    })
+    expect_exists(failures, \(failure) {
+      test_fn(failure, min.d = 6L)
+    })
+
+    failures_2 <- needs_fn(
+      "x",
+      ignored(),
+      d = NULL,
+      ...
+    )
+
+    expect_in(failures_2, failures)
+  })
+
+  test_that("`d` must be a positive count or NULL", {
+    rlang::inject(
+      needs_count(
+        "d",
+        (!!needs_fn_sym)("x", identity(x = 0L), !!!dots),
+        positive = TRUE,
+        null_ok = TRUE
+      )
+    )
+  })
+
+  test_that("`d` can't be supplied with `min_d` or `max_d`", {
+    rlang::inject({
+      expect_snapshot(
+        (!!needs_fn_sym)("x", identity(x = 0L), d = 4L, min_d = 3L, !!!dots),
+        cran = TRUE,
+        error = TRUE
+      )
+      expect_snapshot(
+        (!!needs_fn_sym)("x", identity(x = 0L), d = 4L, max_d = 5L, !!!dots),
+        cran = TRUE,
+        error = TRUE
+      )
+    })
+  })
+}
+
 # `finite` ---------------------------------------------------------------------
 test_arg_finite <- function(needs_fn, test_fn, ...) {
   needs_fn_sym <- rlang::ensym(needs_fn)
@@ -308,6 +369,63 @@ test_arg_max_chars <- function(needs_fn, test_fn, ...) {
   })
 }
 
+# `max_d` ----------------------------------------------------------------------
+test_arg_max_d <- function(needs_fn, test_fn, ...) {
+  needs_fn_sym <- rlang::ensym(needs_fn)
+  dots <- rlang::list2(...)
+
+  test_that("if `max_d` less than Inf then tests too many directions", {
+    testthat::local_mocked_bindings(
+      fails_for = function(expr, param, failures) { failures }
+    )
+
+    failures <- needs_fn(
+      "x",
+      ignored(),
+      max_d = 5L,
+      ...
+    )
+
+    expect_exists(failures, \(failure) {
+      test_fn(failure, min.d = 6L)
+    })
+
+    failures_2 <- needs_fn(
+      "x",
+      ignored(),
+      max_d = Inf,
+      ...
+    )
+
+    expect_in(failures_2, failures)
+  })
+
+  test_that("`max_d` must be a positive count", {
+    rlang::inject(
+      needs_count(
+        "max_d",
+        (!!needs_fn_sym)("x", identity(x = 0L), !!!dots),
+        positive = TRUE
+      )
+    )
+  })
+
+  test_that("`max_d` must exceed `min_d`", {
+    rlang::inject({
+      expect_snapshot(
+        (!!needs_fn_sym)("x", identity(x = 0L), max_d = 1L, !!!dots),
+        cran = TRUE,
+        error = TRUE
+      )
+      expect_snapshot(
+        (!!needs_fn_sym)("x", identity(x = 0L), min_d = 5L, max_d = 3L, !!!dots),
+        cran = TRUE,
+        error = TRUE
+      )
+    })
+  })
+}
+
 # `max_len` --------------------------------------------------------------------
 test_arg_max_len <- function(needs_fn, test_fn, ...) {
   needs_fn_sym <- rlang::ensym(needs_fn)
@@ -405,6 +523,48 @@ test_arg_min_chars <- function(needs_fn, test_fn, ...) {
   })
 }
 
+# `min_d` ----------------------------------------------------------------------
+test_arg_min_d <- function(needs_fn, test_fn, ...) {
+  needs_fn_sym <- rlang::ensym(needs_fn)
+  dots <- rlang::list2(...)
+
+  test_that("if `min_d` more than 1 then tests too few dimensions", {
+    testthat::local_mocked_bindings(
+      fails_for = function(expr, param, failures) { failures }
+    )
+
+    failures <- needs_fn(
+      "x",
+      ignored(),
+      min_d = 5L,
+      ...
+    )
+
+    expect_exists(failures, \(failure) {
+      test_fn(failure, max.d = 4L)
+    })
+
+    failures_2 <- needs_fn(
+      "x",
+      ignored(),
+      min_d = 1L,
+      ...
+    )
+
+    expect_in(failures_2, failures)
+  })
+
+  test_that("`min_d` must be a positive count", {
+    rlang::inject(
+      needs_count(
+        "min_d",
+        (!!needs_fn_sym)("x", identity(x = 0L), !!!dots),
+        positive = TRUE
+      )
+    )
+  })
+}
+
 # `min_len` --------------------------------------------------------------------
 test_arg_min_len <- function(needs_fn, test_fn, ...) {
   needs_fn_sym <- rlang::ensym(needs_fn)
@@ -441,6 +601,52 @@ test_arg_min_len <- function(needs_fn, test_fn, ...) {
       needs_count(
         "min_len",
         (!!needs_fn_sym)("x", identity(x = 0L), !!!dots)
+      )
+    )
+  })
+}
+
+# `mode` -----------------------------------------------------------------------
+test_arg_mode <- function(needs_fn, test_fn, ...) {
+  needs_fn_sym <- rlang::ensym(needs_fn)
+  dots <- rlang::list2(...)
+
+  test_that("if `mode` not NULL then tests object of mismatched mode", {
+    testthat::local_mocked_bindings(
+      fails_for = function(expr, param, failures) { failures }
+    )
+
+    for (mode in c("logical", "integer", "integerish", "double", "numeric", "complex", "character", "list", "atomic")) {
+      failures <- needs_fn(
+        "x",
+        ignored(),
+        mode = mode,
+        ...
+      )
+
+      expect_exists(failures, \(failure) {
+        test_fn(failure) && !test_fn(failure, mode = mode)
+      })
+
+      failures_2 <- needs_fn(
+        "x",
+        ignored(),
+        mode = NULL,
+        ...
+      )
+
+      expect_in(failures_2, failures)
+    }
+  })
+
+  test_that("`mode` must be one of allowed values", {
+    skip("`needs_choice()` not implemented yet")
+    rlang::inject(
+      needs_choice(
+        "n_chars",
+        (!!needs_fn_sym)("x", identity(x = 0L), !!!dots),
+        choices = c("logical", "integer", "integerish", "double", "numeric", "complex", "character", "list", "atomic"),
+        null_ok = TRUE
       )
     )
   })

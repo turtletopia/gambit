@@ -76,9 +76,14 @@ needs_integerish <- function(
 
   if (!is.null(len)) {
     failures <- append(failures, list(
-      seq_len(len - 1L),
       seq_len(len + 1L)
     ))
+
+    if (len > 0L) {
+      failures <- append(failures, list(
+        seq_len(len - 1L)
+      ))
+    }
   }
 
   if (min_len > 0L) {

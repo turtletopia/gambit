@@ -306,7 +306,7 @@
       Error in `needs_string()`:
       ! Can't supply 'n_chars' if 'min_chars' or 'max_chars' already supplied.
 
-# `min_chars` must be a count or NULL
+# `min_chars` must be a count
 
     Code
       needs_string(param = "x", expr = identity(x = 0L), min_chars = TRUE)
@@ -379,7 +379,7 @@
       Error in `needs_string()`:
       ! Assertion on 'min_chars' failed: Must be of type 'count', not 'NULL'.
 
-# `max_chars` must be a count or NULL
+# `max_chars` must be a count
 
     Code
       needs_string(param = "x", expr = identity(x = 0L), max_chars = TRUE)

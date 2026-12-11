@@ -76,9 +76,14 @@ needs_vector <- function(
 
   if (!is.null(len)) {
     failures <- append(failures, list(
-      rep("x", times = len - 1L),
       rep("x", times = len + 1L)
     ))
+
+    if (len > 0L) {
+      failures <- append(failures, list(
+        rep("x", times = len - 1L)
+      ))
+    }
   }
 
   if (min_len > 0L) {

@@ -1,16 +1,16 @@
-assert_bounds <- function(n, lower, upper, .call = rlang::caller_call()) {
+assert_bounds <- function(n, lower, upper, positive = FALSE, .call = rlang::caller_call()) {
   n_vname <- checkmate::vname(n)
   lower_vname <- checkmate::vname(lower)
   upper_vname <- checkmate::vname(upper)
 
-  res <- checkmate::check_count(n, null.ok = TRUE)
+  res <- checkmate::check_count(n, positive = positive, null.ok = TRUE)
   if (!isTRUE(res)) {
     assertion_failed(n_vname, res) |>
       simpleError(call = .call) |>
       stop()
   }
 
-  res <- checkmate::check_count(lower)
+  res <- checkmate::check_count(lower, positive = positive)
   if (!isTRUE(res)) {
     assertion_failed(lower_vname, res) |>
       simpleError(call = .call) |>
@@ -26,7 +26,8 @@ assert_bounds <- function(n, lower, upper, .call = rlang::caller_call()) {
     }
   }
 
-  if (!is.null(n) && (lower > 0L || upper < Inf)) {
+  min_lower <- if (positive) 1L else 0L
+  if (!is.null(n) && (lower > min_lower || upper < Inf)) {
     msg <- sprintf(
       "Can't supply '%s' if '%s' or '%s' already supplied.",
       n_vname, lower_vname, upper_vname

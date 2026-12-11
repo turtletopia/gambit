@@ -42,11 +42,11 @@ test_arg_all_missing <- function(needs_fn, test_fn, ...) {
 
     # Covers vectors with only NA
     expect_exists(failures, \(failure) {
-      test_fn(failure, min.len = 1L) && all(is.na(failure))
+      test_fn(failure) && length(failure) > 0L && all(is.na(failure))
     })
     # Covers length-0 vectors
     expect_exists(failures, \(failure) {
-      test_fn(failure, len = 0L)
+      test_fn(failure) && length(failure) == 0L
     })
 
     failures_2 <- needs_fn(
@@ -110,12 +110,18 @@ test_arg_any_missing <- function(needs_fn, ...) {
   })
 }
 
-# `len` ------------------------------------------------------------------------
-test_arg_len <- function(needs_fn, test_fn, ...) {
+# `d` --------------------------------------------------------------------------
+test_arg_d <- factory_test_bound_exact(
+  "d", "min_d", "max_d", "too few", "too many dimensions",
+  chkm_min_arg = "min.d", chkm_max_arg = "max.d", positive = TRUE
+)
+
+# `finite` ---------------------------------------------------------------------
+test_arg_finite <- function(needs_fn, test_fn, ...) {
   needs_fn_sym <- rlang::ensym(needs_fn)
   dots <- rlang::list2(...)
 
-  test_that("if `len` not NULL then tests a too short and a too long vector", {
+  test_that("if `finite` then tests infinity", {
     testthat::local_mocked_bindings(
       fails_for = function(expr, param, failures) { failures }
     )
@@ -123,52 +129,39 @@ test_arg_len <- function(needs_fn, test_fn, ...) {
     failures <- needs_fn(
       "x",
       ignored(),
-      len = 5L,
+      finite = TRUE,
       ...
     )
 
     expect_exists(failures, \(failure) {
-      test_fn(failure, max.len = 4L)
-    })
-    expect_exists(failures, \(failure) {
-      test_fn(failure, min.len = 6L)
+      test_fn(failure) && !test_fn(failure, finite = TRUE)
     })
 
     failures_2 <- needs_fn(
       "x",
       ignored(),
-      len = NULL,
+      finite = FALSE,
       ...
     )
 
     expect_in(failures_2, failures)
   })
 
-  test_that("`len` must be a count or NULL", {
+  test_that("`finite` must be a flag", {
     rlang::inject(
-      needs_count(
-        "len",
-        (!!needs_fn_sym)("x", identity(x = 0L), !!!dots),
-        null_ok = TRUE
+      needs_flag(
+        "finite",
+        (!!needs_fn_sym)("x", identity(x = 0L), !!!dots)
       )
     )
   })
-
-  test_that("`len` can't be supplied with `min_len` or `max_len`", {
-    rlang::inject({
-      expect_snapshot(
-        (!!needs_fn_sym)("x", identity(x = 0L), len = 4L, min_len = 3L, !!!dots),
-        cran = TRUE,
-        error = TRUE
-      )
-      expect_snapshot(
-        (!!needs_fn_sym)("x", identity(x = 0L), len = 4L, max_len = 5L, !!!dots),
-        cran = TRUE,
-        error = TRUE
-      )
-    })
-  })
 }
+
+# `len` ------------------------------------------------------------------------
+test_arg_len <- factory_test_bound_exact(
+  "len", "min_len", "max_len", "a too short", "a too long vector",
+  chkm_min_arg = "min.len", chkm_max_arg = "max.len"
+)
 
 # `lower` ---------------------------------------------------------------------
 test_arg_lower <- function(needs_fn, test_fn, ...) {
@@ -202,7 +195,6 @@ test_arg_lower <- function(needs_fn, test_fn, ...) {
   })
 
   test_that("`lower` must be a number", {
-    skip("Not implemented yet")
     rlang::inject(
       needs_number(
         "lower",
@@ -213,260 +205,98 @@ test_arg_lower <- function(needs_fn, test_fn, ...) {
 }
 
 # `max_chars` ------------------------------------------------------------------
-test_arg_max_chars <- function(needs_fn, test_fn, ...) {
-  needs_fn_sym <- rlang::ensym(needs_fn)
-  dots <- rlang::list2(...)
+test_arg_max_chars <- factory_test_bound_upper("max_chars", "min_chars", "a too long string", chkm_arg = "max.chars")
 
-  test_that("if `max_chars` less than Inf then tests a too long string", {
-    testthat::local_mocked_bindings(
-      fails_for = function(expr, param, failures) { failures }
-    )
+# `max_cols` -------------------------------------------------------------------
+test_arg_max_cols <- factory_test_bound_upper("max_cols", "min_cols", "too many columns", chkm_arg = "max.cols")
 
-    failures <- needs_fn(
-      "x",
-      ignored(),
-      max_chars = 5L,
-      ...
-    )
-
-    expect_exists(failures, \(failure) {
-      test_fn(failure) && !test_fn(failure, max.chars = 5L)
-    })
-
-    failures_2 <- needs_fn(
-      "x",
-      ignored(),
-      max_chars = Inf,
-      ...
-    )
-
-    expect_in(failures_2, failures)
-  })
-
-  test_that("`max_chars` must be a count or NULL", {
-    rlang::inject(
-      needs_count(
-        "max_chars",
-        (!!needs_fn_sym)("x", identity(x = 0L), !!!dots)
-      )
-    )
-  })
-
-  test_that("`max_chars` must exceed `min_chars`", {
-    rlang::inject({
-      expect_snapshot(
-        (!!needs_fn_sym)("x", identity(x = 0L), max_chars = 0L, !!!dots),
-        cran = TRUE,
-        error = TRUE
-      )
-      expect_snapshot(
-        (!!needs_fn_sym)("x", identity(x = 0L), min_chars = 5L, max_chars = 3L, !!!dots),
-        cran = TRUE,
-        error = TRUE
-      )
-    })
-  })
-}
+# `max_d` ----------------------------------------------------------------------
+test_arg_max_d <- factory_test_bound_upper("max_d", "min_d", "too many dimensions", chkm_arg = "max.d", positive = TRUE)
 
 # `max_len` --------------------------------------------------------------------
-test_arg_max_len <- function(needs_fn, test_fn, ...) {
-  needs_fn_sym <- rlang::ensym(needs_fn)
-  dots <- rlang::list2(...)
+test_arg_max_len <- factory_test_bound_upper("max_len", "min_len", "a too long vector", chkm_arg = "max.len")
 
-  test_that("if `max_len` less than Inf then tests a too long vector", {
-    testthat::local_mocked_bindings(
-      fails_for = function(expr, param, failures) { failures }
-    )
-
-    failures <- needs_fn(
-      "x",
-      ignored(),
-      max_len = 5L,
-      ...
-    )
-
-    expect_exists(failures, \(failure) {
-      test_fn(failure, min.len = 6L)
-    })
-
-    failures_2 <- needs_fn(
-      "x",
-      ignored(),
-      max_len = Inf,
-      ...
-    )
-
-    expect_in(failures_2, failures)
-  })
-
-  test_that("`max_len` must be a count", {
-    rlang::inject(
-      needs_count(
-        "max_len",
-        (!!needs_fn_sym)("x", identity(x = 0L), !!!dots)
-      )
-    )
-  })
-
-  test_that("`max_len` must exceed `min_len`", {
-    rlang::inject({
-      expect_snapshot(
-        (!!needs_fn_sym)("x", identity(x = 0L), max_len = 0L, !!!dots),
-        cran = TRUE,
-        error = TRUE
-      )
-      expect_snapshot(
-        (!!needs_fn_sym)("x", identity(x = 0L), min_len = 5L, max_len = 3L, !!!dots),
-        cran = TRUE,
-        error = TRUE
-      )
-    })
-  })
-}
+# `max_rows` -------------------------------------------------------------------
+test_arg_max_rows <- factory_test_bound_upper("max_rows", "min_rows", "too many rows", chkm_arg = "max.rows")
 
 # `min_chars` ------------------------------------------------------------------
-test_arg_min_chars <- function(needs_fn, test_fn, ...) {
-  needs_fn_sym <- rlang::ensym(needs_fn)
-  dots <- rlang::list2(...)
+test_arg_min_chars <- factory_test_bound_lower("min_chars", "a too short string", chkm_arg = "min.chars")
 
-  test_that("if `min_chars` more than 0 then tests a too short string", {
-    testthat::local_mocked_bindings(
-      fails_for = function(expr, param, failures) { failures }
-    )
+# `min_cols` -------------------------------------------------------------------
+test_arg_min_cols <- factory_test_bound_lower("min_cols", "too few columns", chkm_arg = "min.cols")
 
-    failures <- needs_fn(
-      "x",
-      ignored(),
-      min_chars = 5L,
-      ...
-    )
-
-    expect_exists(failures, \(failure) {
-      test_fn(failure) && !test_fn(failure, min.chars = 5L)
-    })
-
-    failures_2 <- needs_fn(
-      "x",
-      ignored(),
-      min_chars = 0L,
-      ...
-    )
-
-    expect_in(failures_2, failures)
-  })
-
-  test_that("`min_chars` must be a count or NULL", {
-    rlang::inject(
-      needs_count(
-        "min_chars",
-        (!!needs_fn_sym)("x", identity(x = 0L), !!!dots)
-      )
-    )
-  })
-}
+# `min_d` ----------------------------------------------------------------------
+test_arg_min_d <- factory_test_bound_lower("min_d", "too few dimensions", chkm_arg = "min.d", positive = TRUE)
 
 # `min_len` --------------------------------------------------------------------
-test_arg_min_len <- function(needs_fn, test_fn, ...) {
+test_arg_min_len <- factory_test_bound_lower("min_len", "a too short vector", chkm_arg = "min.len")
+
+# `min_rows` -------------------------------------------------------------------
+test_arg_min_rows <- factory_test_bound_lower("min_rows", "too few rows", chkm_arg = "min.rows")
+
+# `mode` -----------------------------------------------------------------------
+test_arg_mode <- function(needs_fn, test_fn, ...) {
   needs_fn_sym <- rlang::ensym(needs_fn)
   dots <- rlang::list2(...)
 
-  test_that("if `min_len` more than 0 then tests a too short vector", {
+  test_that("if `mode` not NULL then tests object of mismatched mode", {
     testthat::local_mocked_bindings(
       fails_for = function(expr, param, failures) { failures }
     )
 
-    failures <- needs_fn(
-      "x",
-      ignored(),
-      min_len = 5L,
-      ...
-    )
+    for (mode in c("logical", "integer", "integerish", "double", "numeric", "complex", "character", "list", "atomic")) {
+      failures <- needs_fn(
+        "x",
+        ignored(),
+        mode = mode,
+        ...
+      )
 
-    expect_exists(failures, \(failure) {
-      test_fn(failure, max.len = 4L)
-    })
+      expect_exists(failures, \(failure) {
+        test_fn(failure) && !test_fn(failure, mode = mode)
+      })
 
-    failures_2 <- needs_fn(
-      "x",
-      ignored(),
-      min_len = 0L,
-      ...
-    )
+      failures_2 <- needs_fn(
+        "x",
+        ignored(),
+        mode = NULL,
+        ...
+      )
 
-    expect_in(failures_2, failures)
+      expect_in(failures_2, failures)
+    }
   })
 
-  test_that("`min_len` must be a count", {
+  test_that("`mode` must be one of allowed values", {
+    skip("`needs_choice()` not implemented yet")
     rlang::inject(
-      needs_count(
-        "min_len",
-        (!!needs_fn_sym)("x", identity(x = 0L), !!!dots)
+      needs_choice(
+        "n_chars",
+        (!!needs_fn_sym)("x", identity(x = 0L), !!!dots),
+        choices = c("logical", "integer", "integerish", "double", "numeric", "complex", "character", "list", "atomic"),
+        null_ok = TRUE
       )
     )
   })
 }
 
 # `n_chars` --------------------------------------------------------------------
-test_arg_n_chars <- function(needs_fn, test_fn, ...) {
-  needs_fn_sym <- rlang::ensym(needs_fn)
-  dots <- rlang::list2(...)
+test_arg_n_chars <- factory_test_bound_exact(
+  "n_chars", "min_chars", "max_chars", "a too short", "a too long string",
+  chkm_min_arg = "min.chars", chkm_max_arg = "max.chars"
+)
 
-  test_that("if `n_chars` not NULL then tests a too short and a too long string", {
-    testthat::local_mocked_bindings(
-      fails_for = function(expr, param, failures) { failures }
-    )
+# `n_cols` ---------------------------------------------------------------------
+test_arg_n_cols <- factory_test_bound_exact(
+  "n_cols", "min_cols", "max_cols", "too few", "too many columns",
+  chkm_min_arg = "min.cols", chkm_max_arg = "max.cols"
+)
 
-    failures <- needs_fn(
-      "x",
-      ignored(),
-      n_chars = 5L,
-      ...
-    )
-
-    expect_exists(failures, \(failure) {
-      test_fn(failure) && !test_fn(failure, min.chars = 5L)
-    })
-    expect_exists(failures, \(failure) {
-      test_fn(failure) && !test_fn(failure, max.chars = 5L)
-    })
-
-    failures_2 <- needs_fn(
-      "x",
-      ignored(),
-      n_chars = NULL,
-      ...
-    )
-
-    expect_in(failures_2, failures)
-  })
-
-  # TODO: Cover the case of `n_chars` == 0
-
-  test_that("`n_chars` must be a count or NULL", {
-    rlang::inject(
-      needs_count(
-        "n_chars",
-        (!!needs_fn_sym)("x", identity(x = 0L), !!!dots),
-        null_ok = TRUE
-      )
-    )
-  })
-
-  test_that("`n_chars` can't be supplied with `min_chars` or `max_chars`", {
-    rlang::inject({
-      expect_snapshot(
-        (!!needs_fn_sym)("x", identity(x = 0L), n_chars = 4L, min_chars = 3L, !!!dots),
-        cran = TRUE,
-        error = TRUE
-      )
-      expect_snapshot(
-        (!!needs_fn_sym)("x", identity(x = 0L), n_chars = 4L, max_chars = 5L, !!!dots),
-        cran = TRUE,
-        error = TRUE
-      )
-    })
-  })
-}
+# `n_rows` ---------------------------------------------------------------------
+test_arg_n_rows <- factory_test_bound_exact(
+  "n_rows", "min_rows", "max_rows", "too few", "too many rows",
+  chkm_min_arg = "min.rows", chkm_max_arg = "max.rows"
+)
 
 # `na_ok` ----------------------------------------------------------------------
 test_arg_na_ok <- function(needs_fn, ..., NA_value = NA) {
@@ -703,7 +533,6 @@ test_arg_upper <- function(needs_fn, test_fn, ...) {
   })
 
   test_that("`upper` must be a number", {
-    skip("Not implemented yet")
     rlang::inject(
       needs_number(
         "upper",

@@ -8,12 +8,12 @@
 ## Citation
 
 Bakala L (2026). *gambit: Test Suite Counterpart to 'checkmate'*. R
-package version 0.0.0.9000, <https://turtletopia.github.io/gambit/>.
+package version 0.0.0.9001, <https://turtletopia.github.io/gambit/>.
 
     @Manual{,
       title = {gambit: Test Suite Counterpart to 'checkmate'},
       author = {Laura Bakala},
       year = {2026},
-      note = {R package version 0.0.0.9000},
+      note = {R package version 0.0.0.9001},
       url = {https://turtletopia.github.io/gambit/},
     }

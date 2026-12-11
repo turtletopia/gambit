@@ -6,6 +6,7 @@
 <url><loc>https://turtletopia.github.io/gambit/index.html</loc></url>
 <url><loc>https://turtletopia.github.io/gambit/reference/fails_for.html</loc></url>
 <url><loc>https://turtletopia.github.io/gambit/reference/index.html</loc></url>
+<url><loc>https://turtletopia.github.io/gambit/reference/needs_array.html</loc></url>
 <url><loc>https://turtletopia.github.io/gambit/reference/needs_character.html</loc></url>
 <url><loc>https://turtletopia.github.io/gambit/reference/needs_class.html</loc></url>
 <url><loc>https://turtletopia.github.io/gambit/reference/needs_count.html</loc></url>
@@ -13,6 +14,9 @@
 <url><loc>https://turtletopia.github.io/gambit/reference/needs_int.html</loc></url>
 <url><loc>https://turtletopia.github.io/gambit/reference/needs_integerish.html</loc></url>
 <url><loc>https://turtletopia.github.io/gambit/reference/needs_logical.html</loc></url>
+<url><loc>https://turtletopia.github.io/gambit/reference/needs_matrix.html</loc></url>
+<url><loc>https://turtletopia.github.io/gambit/reference/needs_number.html</loc></url>
+<url><loc>https://turtletopia.github.io/gambit/reference/needs_numeric.html</loc></url>
 <url><loc>https://turtletopia.github.io/gambit/reference/needs_scalar.html</loc></url>
 <url><loc>https://turtletopia.github.io/gambit/reference/needs_string.html</loc></url>
 <url><loc>https://turtletopia.github.io/gambit/reference/needs_vector.html</loc></url>

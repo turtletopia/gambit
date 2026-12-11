@@ -208,7 +208,7 @@ test_arg_lower <- function(needs_fn, test_fn, ...) {
 test_arg_max_chars <- factory_test_bound_upper("max_chars", "min_chars", "a too long string", chkm_arg = "max.chars")
 
 # `max_d` ----------------------------------------------------------------------
-test_arg_max_d <- factory_test_bound_upper("max_d", "min_d", "too many directions", chkm_arg = "max.d", positive = TRUE)
+test_arg_max_d <- factory_test_bound_upper("max_d", "min_d", "too many dimensions", chkm_arg = "max.d", positive = TRUE)
 
 # `max_len` --------------------------------------------------------------------
 test_arg_max_len <- factory_test_bound_upper("max_len", "min_len", "a too long vector", chkm_arg = "max.len")

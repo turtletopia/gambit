@@ -26,7 +26,8 @@ assert_bounds <- function(n, lower, upper, positive = FALSE, .call = rlang::call
     }
   }
 
-  if (!is.null(n) && (lower > 0L || upper < Inf)) {
+  min_lower <- if (positive) 1L else 0L
+  if (!is.null(n) && (lower > min_lower || upper < Inf)) {
     msg <- sprintf(
       "Can't supply '%s' if '%s' or '%s' already supplied.",
       n_vname, lower_vname, upper_vname

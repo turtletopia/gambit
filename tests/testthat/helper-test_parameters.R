@@ -283,7 +283,7 @@ test_arg_max_chars <- function(needs_fn, test_fn, ...) {
     expect_in(failures_2, failures)
   })
 
-  test_that("`max_chars` must be a count or NULL", {
+  test_that("`max_chars` must be a count", {
     rlang::inject(
       needs_count(
         "max_chars",
@@ -395,7 +395,7 @@ test_arg_min_chars <- function(needs_fn, test_fn, ...) {
     expect_in(failures_2, failures)
   })
 
-  test_that("`min_chars` must be a count or NULL", {
+  test_that("`min_chars` must be a count", {
     rlang::inject(
       needs_count(
         "min_chars",

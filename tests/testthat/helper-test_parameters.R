@@ -42,11 +42,11 @@ test_arg_all_missing <- function(needs_fn, test_fn, ...) {
 
     # Covers vectors with only NA
     expect_exists(failures, \(failure) {
-      test_fn(failure, min.len = 1L) && all(is.na(failure))
+      test_fn(failure) && length(failure) > 0L && all(is.na(failure))
     })
     # Covers length-0 vectors
     expect_exists(failures, \(failure) {
-      test_fn(failure, len = 0L)
+      test_fn(failure) && length(failure) == 0L
     })
 
     failures_2 <- needs_fn(
@@ -207,20 +207,32 @@ test_arg_lower <- function(needs_fn, test_fn, ...) {
 # `max_chars` ------------------------------------------------------------------
 test_arg_max_chars <- factory_test_bound_upper("max_chars", "min_chars", "a too long string", chkm_arg = "max.chars")
 
+# `max_cols` -------------------------------------------------------------------
+test_arg_max_cols <- factory_test_bound_upper("max_cols", "min_cols", "too many columns", chkm_arg = "max.cols")
+
 # `max_d` ----------------------------------------------------------------------
 test_arg_max_d <- factory_test_bound_upper("max_d", "min_d", "too many dimensions", chkm_arg = "max.d", positive = TRUE)
 
 # `max_len` --------------------------------------------------------------------
 test_arg_max_len <- factory_test_bound_upper("max_len", "min_len", "a too long vector", chkm_arg = "max.len")
 
+# `max_rows` -------------------------------------------------------------------
+test_arg_max_rows <- factory_test_bound_upper("max_rows", "min_rows", "too many rows", chkm_arg = "max.rows")
+
 # `min_chars` ------------------------------------------------------------------
 test_arg_min_chars <- factory_test_bound_lower("min_chars", "a too short string", chkm_arg = "min.chars")
+
+# `min_cols` -------------------------------------------------------------------
+test_arg_min_cols <- factory_test_bound_lower("min_cols", "too few columns", chkm_arg = "min.cols")
 
 # `min_d` ----------------------------------------------------------------------
 test_arg_min_d <- factory_test_bound_lower("min_d", "too few dimensions", chkm_arg = "min.d", positive = TRUE)
 
 # `min_len` --------------------------------------------------------------------
 test_arg_min_len <- factory_test_bound_lower("min_len", "a too short vector", chkm_arg = "min.len")
+
+# `min_rows` -------------------------------------------------------------------
+test_arg_min_rows <- factory_test_bound_lower("min_rows", "too few rows", chkm_arg = "min.rows")
 
 # `mode` -----------------------------------------------------------------------
 test_arg_mode <- function(needs_fn, test_fn, ...) {
@@ -272,6 +284,18 @@ test_arg_mode <- function(needs_fn, test_fn, ...) {
 test_arg_n_chars <- factory_test_bound_exact(
   "n_chars", "min_chars", "max_chars", "a too short", "a too long string",
   chkm_min_arg = "min.chars", chkm_max_arg = "max.chars"
+)
+
+# `n_cols` ---------------------------------------------------------------------
+test_arg_n_cols <- factory_test_bound_exact(
+  "n_cols", "min_cols", "max_cols", "too few", "too many columns",
+  chkm_min_arg = "min.cols", chkm_max_arg = "max.cols"
+)
+
+# `n_rows` ---------------------------------------------------------------------
+test_arg_n_rows <- factory_test_bound_exact(
+  "n_rows", "min_rows", "max_rows", "too few", "too many rows",
+  chkm_min_arg = "min.rows", chkm_max_arg = "max.rows"
 )
 
 # `na_ok` ----------------------------------------------------------------------

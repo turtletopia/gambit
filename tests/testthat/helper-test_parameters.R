@@ -144,6 +144,32 @@ test_arg_d <- function(needs_fn, test_fn, ...) {
     expect_in(failures_2, failures)
   })
 
+  test_that("if `d` is 1 then tests too many dimensions only", {
+    testthat::local_mocked_bindings(
+      fails_for = function(expr, param, failures) { failures }
+    )
+
+    failures <- needs_fn(
+      "x",
+      ignored(),
+      d = 1L,
+      ...
+    )
+
+    expect_exists(failures, \(failure) {
+      test_fn(failure, min.d = 2L)
+    })
+
+    failures_2 <- needs_fn(
+      "x",
+      ignored(),
+      d = NULL,
+      ...
+    )
+
+    expect_in(failures_2, failures)
+  })
+
   test_that("`d` must be a positive count or NULL", {
     rlang::inject(
       needs_count(
@@ -234,6 +260,32 @@ test_arg_len <- function(needs_fn, test_fn, ...) {
     })
     expect_exists(failures, \(failure) {
       test_fn(failure, min.len = 6L)
+    })
+
+    failures_2 <- needs_fn(
+      "x",
+      ignored(),
+      len = NULL,
+      ...
+    )
+
+    expect_in(failures_2, failures)
+  })
+
+  test_that("if `len` is 0 then tests a too long vector only", {
+    testthat::local_mocked_bindings(
+      fails_for = function(expr, param, failures) { failures }
+    )
+
+    failures <- needs_fn(
+      "x",
+      ignored(),
+      len = 0L,
+      ...
+    )
+
+    expect_exists(failures, \(failure) {
+      test_fn(failure, min.len = 1L)
     })
 
     failures_2 <- needs_fn(
@@ -686,7 +738,31 @@ test_arg_n_chars <- function(needs_fn, test_fn, ...) {
     expect_in(failures_2, failures)
   })
 
-  # TODO: Cover the case of `n_chars` == 0
+  test_that("if `n_chars` is 0 then tests a too long string only", {
+    testthat::local_mocked_bindings(
+      fails_for = function(expr, param, failures) { failures }
+    )
+
+    failures <- needs_fn(
+      "x",
+      ignored(),
+      n_chars = 0L,
+      ...
+    )
+
+    expect_exists(failures, \(failure) {
+      test_fn(failure) && !test_fn(failure, max.chars = 0L)
+    })
+
+    failures_2 <- needs_fn(
+      "x",
+      ignored(),
+      n_chars = NULL,
+      ...
+    )
+
+    expect_in(failures_2, failures)
+  })
 
   test_that("`n_chars` must be a count or NULL", {
     rlang::inject(

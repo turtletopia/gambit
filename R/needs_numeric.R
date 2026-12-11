@@ -74,9 +74,14 @@ needs_numeric <- function(
 
   if (!is.null(len)) {
     failures <- append(failures, list(
-      seq_len(len - 1),
       seq_len(len + 1)
     ))
+
+    if (len > 0L) {
+      failures <- append(failures, list(
+        seq_len(len - 1)
+      ))
+    }
   }
 
   if (min_len > 0L) {

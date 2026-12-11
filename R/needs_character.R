@@ -54,14 +54,19 @@ needs_character <- function(
   if (!is.null(n_chars)) {
     failures <- append(failures, list(
       paste0(
-        rep("x", times = n_chars - 1L),
-        collapse = ""
-      ),
-      paste0(
         rep("x", times = n_chars + 1L),
         collapse = ""
       )
     ))
+
+    if (n_chars > 0L) {
+      failures <- append(failures, list(
+        paste0(
+          rep("x", times = n_chars - 1L),
+          collapse = ""
+        )
+      ))
+    }
   }
 
   if (min_chars > 0L) {
@@ -98,9 +103,14 @@ needs_character <- function(
 
   if (!is.null(len)) {
     failures <- append(failures, list(
-      sprintf("string%i", seq_len(len - 1L)),
       sprintf("string%i", seq_len(len + 1L))
     ))
+
+    if (len > 0L) {
+      failures <- append(failures, list(
+        sprintf("string%i", seq_len(len - 1L))
+      ))
+    }
   }
 
   if (min_len > 0L) {

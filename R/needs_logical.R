@@ -49,9 +49,14 @@ needs_logical <- function(
 
   if (!is.null(len)) {
     failures <- append(failures, list(
-      rep(TRUE, times = len - 1L),
       rep(TRUE, times = len + 1L)
     ))
+
+    if (len > 0L) {
+      failures <- append(failures, list(
+        rep(TRUE, times = len - 1L)
+      ))
+    }
   }
 
   if (min_len > 0L) {
